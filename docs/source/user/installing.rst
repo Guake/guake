@@ -138,7 +138,7 @@ If you want to install Guake from its sources, please follow this procedure:
 
    .. code-block:: bash
 
-      $ ./scripts/bootstrap-dev-[debian, arch, fedora].sh run make
+      $ ./scripts/bootstrap-dev-[debian, arch, fedora, opensuse].sh run make
 
 Note: Insert your distribution in the square brackets.
 

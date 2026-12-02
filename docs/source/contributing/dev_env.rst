@@ -34,6 +34,15 @@ Execute:
 
     $ ./scripts/bootstrap-dev-fedora.sh
 
+openSUSE
+--------
+
+Execute:
+
+.. code-block:: bash
+
+    $ ./scripts/bootstrap-dev-opensuse.sh
+
 Arch Linux
 ----------
 
