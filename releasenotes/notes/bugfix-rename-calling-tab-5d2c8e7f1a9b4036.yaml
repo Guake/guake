@@ -1,0 +1,7 @@
+fixes:
+  - |
+    ``guake --rename-current-tab`` now renames the tab it runs in, even if
+    another tab has been selected since. #2197
+  - |
+    Renaming a tab by its UUID now works when a tab is split or is in another
+    workspace.

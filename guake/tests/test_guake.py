@@ -4,6 +4,7 @@
 import json
 import os
 import time
+import uuid
 
 from pathlib import Path
 
@@ -241,3 +242,33 @@ def test_guake_compute_tab_title(mocker, g, fs):
     # Avoid loading the guake.yml
     mocker.patch.object(g.settings.general, "get_boolean", return_value=False)
     assert g.compute_tab_title(vte) == "Terminal"
+
+
+# Rename Tab
+
+
+def test_rename_tab_uuid_with_split_terminals(g):
+    nb = g.get_notebook()
+    g.add_tab()
+    nb.get_nth_page(0).get_terminals()[0].get_parent().split_v()
+    terminal = nb.get_nth_page(1).get_terminals()[0]
+
+    g.rename_tab_uuid(str(terminal.get_uuid()), "renamed")
+
+    assert nb.get_tab_text_index(0) != "renamed"
+    assert nb.get_tab_text_index(1) == "renamed"
+
+
+def test_rename_tab_uuid_in_another_workspace(g):
+    nb = g.get_notebook()
+    terminal = nb.get_nth_page(0).get_terminals()[0]
+    g.notebook_manager.set_workspace(1)
+
+    g.rename_tab_uuid(str(terminal.get_uuid()), "renamed")
+
+    assert nb.get_tab_text_index(0) == "renamed"
+
+
+def test_rename_tab_uuid_unknown(g):
+    with pytest.raises(ValueError):
+        g.rename_tab_uuid(str(uuid.uuid4()), "renamed")

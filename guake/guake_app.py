@@ -1238,12 +1238,13 @@ class Guake(SimpleGladeApp):
     def rename_tab_uuid(self, term_uuid, new_text, user_set=True):
         """Rename an already added tab by its UUID"""
         term_uuid = uuid.UUID(term_uuid)
-        (page_index,) = (
-            index
-            for index, t in enumerate(self.get_notebook().iter_terminals())
-            if t.get_uuid() == term_uuid
-        )
-        self.get_notebook().rename_page(page_index, new_text, user_set)
+        for notebook in self.notebook_manager.iter_notebooks():
+            for terminal in notebook.iter_terminals():
+                if terminal.get_uuid() == term_uuid:
+                    page_index = notebook.find_page_index_by_terminal(terminal)
+                    notebook.rename_page(page_index, new_text, user_set)
+                    return
+        raise ValueError(f"No terminal with UUID {term_uuid}")
 
     def get_index_from_uuid(self, term_uuid):
         term_uuid = uuid.UUID(term_uuid)
