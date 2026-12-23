@@ -67,6 +67,22 @@ except:  # pylint: disable=bare-except
 # pylint: disable=import-outside-toplevel
 
 
+def rename_current_tab(remote_object, title, tab_selected=False):
+    """Rename the tab this command runs in. Use the selected tab when run outside Guake, or when
+    the same command has just selected or created a tab.
+    """
+    import dbus
+
+    tab_uuid = os.environ.get("GUAKE_TAB_UUID")
+    if tab_uuid and not tab_selected:
+        try:
+            remote_object.rename_tab_uuid(tab_uuid, title)
+            return
+        except (dbus.DBusException, ValueError):
+            log.debug("Tab %s not found, renaming the selected tab", tab_uuid)
+    remote_object.rename_current_tab(title)
+
+
 def main():
     """Parses the command line parameters and decide if dbus methods
     should be called or not. If there is already a guake instance
@@ -357,7 +373,10 @@ def main():
         metavar="TITLE",
         action="store",
         default="",
-        help=_('Rename the current tab. Reset to default if TITLE is a single dash "-".'),
+        help=_(
+            "Rename the tab this command runs in, or the selected tab when run outside Guake. "
+            'Reset to default if TITLE is a single dash "-".'
+        ),
     )
 
     parser.add_argument(
@@ -634,7 +653,11 @@ def main():
         only_show_hide = options.show
 
     if options.rename_current_tab:
-        remote_object.rename_current_tab(options.rename_current_tab)
+        rename_current_tab(
+            remote_object,
+            options.rename_current_tab,
+            tab_selected=bool(options.new_tab or options.select_tab or options.command),
+        )
         only_show_hide = options.show
 
     if options.show_about:
