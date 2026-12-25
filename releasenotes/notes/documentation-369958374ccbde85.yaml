@@ -1,0 +1,4 @@
+other:
+  - |
+    Clarify how to build and install Guake from source without setting up
+    the Pipenv development environment (#2124).

@@ -43,43 +43,42 @@ Execute:
 
     $ ./scripts/bootstrap-dev-arch.sh
 
-Setup development environment
+Build and install from source
 =============================
 
-Install the dependencies of your system and use the following commands:
+After installing the system dependencies, run these commands from the root
+of the checkout to install Guake system-wide.
+
+.. code-block:: bash
+
+    $ make
+    $ sudo make install
+
+Neither command uses the Pipenv environment, so a failure in the Pipenv
+step of ``make dev`` does not prevent a system build. Start the installed
+copy with ``guake``. To pick up changes to the source, build and install
+again.
+
+On Arch Linux and its derivatives, check the installation prefix in the
+:doc:`FAQ <../user/faq>`. See :doc:`../user/installing` for removal and
+reinstallation instructions.
+
+Run from the checkout with Pipenv
+=================================
+
+To work on Guake without reinstalling it after each edit, use ``make dev``
+to prepare the development environment and install the Git hook.
+Then use ``make run`` to launch Guake from the checkout through Pipenv.
 
 .. code-block:: bash
 
     $ make dev
-    $ sudo make install-schemas  # still required even for local execution
-
-You can force the interpreter version using the PYTHON_INTERPRETER variable:
-
-.. code-block:: bash
-
-    $ make dev PYTHON_INTERPRETER=python3.6
-
-Local execution of guake (without system-wide install):
-
-.. code-block:: bash
-
+    $ sudo make install-schemas
     $ make run
 
-Install on system
-=================
-
-Use the following command to build and install on your system (in ``/usr/local/``):
-
-.. code-block:: bash
-
-    $ make dev && make && sudo make install
-
-
-You can reinstall easily in your environment (only validated for Debian/Ubuntu) with:
-
-.. code-block:: bash
-
-    $ make reinstall  # will execute `sudo`
+To select a specific Python interpreter, pass ``PYTHON_INTERPRETER``
+when setting up the environment, for example with
+``make dev PYTHON_INTERPRETER=python3.11``.
 
 Git hook
 ========
