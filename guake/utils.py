@@ -247,6 +247,64 @@ class FullscreenManager:
                 self.guake.notebook_manager.set_notebooks_tabbar_visible(v)
 
 
+def get_monitor_from_placement(display, timeout=0.1):
+    """Find the monitor that has the mouse by letting the window manager place a tiny window.
+
+    Through XWayland, the X11 pointer position is only accurate while the mouse is over an X11
+    window. The compositor always knows it, and centers a splash screen on the monitor that has
+    the mouse. The window is never drawn, so it stays invisible.
+
+    Returns None if the window manager did not place the window in time.
+    """
+    # Start from a valid position, for the window manager to move the window only once
+    area = display.get_monitor(0).get_workarea()
+    start = (area.x + 20, area.y + 20)
+
+    probe = Gtk.Window(type_hint=Gdk.WindowTypeHint.SPLASHSCREEN, decorated=False)
+    probe.set_accept_focus(False)
+    probe.set_focus_on_map(False)
+    probe.set_skip_taskbar_hint(True)
+    probe.set_skip_pager_hint(True)
+    probe.realize()
+    probe_window = probe.get_window()
+    try:
+        # Gtk.Window.move() would ask the window manager to keep that position
+        probe_window.move_resize(*start, 1, 1)
+        probe_window.show()
+        # Do not run the main loop, Guake could be toggled again in the meantime
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            position = tuple(probe_window.get_origin()[1:])
+            # (0, 0) is the position before the first move is applied
+            if position not in ((0, 0), start):
+                return display.get_monitor_at_point(*position)
+            time.sleep(0.001)
+    finally:
+        probe.destroy()
+        display.flush()
+
+    log.debug("The window manager did not place the window used to find the mouse")
+    return None
+
+
+def get_mouse_monitor(display):
+    """Get the monitor that has the mouse"""
+    if (
+        os.environ.get("WAYLAND_DISPLAY")
+        and gdk_is_x11_display(display)
+        and display.get_n_monitors() > 1
+    ):
+        monitor = get_monitor_from_placement(display)
+        if monitor is not None:
+            return monitor
+
+    pointer = display.get_default_seat().get_pointer()
+    if pointer is None:
+        return display.get_primary_monitor()
+    _, x, y = pointer.get_position()
+    return display.get_monitor_at_point(x, y)
+
+
 class RectCalculator:
     @classmethod
     def set_final_window_rect(cls, settings, window):
@@ -334,12 +392,7 @@ class RectCalculator:
         num_monitor = settings.general.get_int("display-n")
 
         if use_mouse:
-            pointer = display.get_default_seat().get_pointer()
-            if pointer is None:
-                monitor = display.get_primary_monitor()
-            else:
-                _, x, y = pointer.get_position()
-                monitor = display.get_monitor_at_point(x, y)
+            monitor = get_mouse_monitor(display)
         else:
             monitor = display.get_monitor(num_monitor)
             if monitor is None:

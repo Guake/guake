@@ -1,0 +1,7 @@
+release_summary: >
+    Guake now opens on the monitor that has the mouse in a Wayland session
+
+fixes:
+  - |
+    Fix "Appear on mouse display" choosing the wrong monitor in a Wayland session when
+    the mouse is over a native Wayland window or the desktop
