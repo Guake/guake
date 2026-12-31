@@ -26,6 +26,7 @@ gi.require_version("Vte", "2.91")  # vte-0.38
 from gi.repository import Gio
 from gi.repository import Pango
 from gi.repository import Vte
+from guake.settings import get_window_ontop
 from guake.utils import RectCalculator
 
 log = logging.getLogger(__name__)
@@ -109,7 +110,7 @@ class GSettingHandler:
         be called and will set the keep_above attribute in guake's
         main window.
         """
-        self.guake.window.set_keep_above(settings.get_boolean(key))
+        self.guake.window.set_keep_above(get_window_ontop(settings))
 
     def tab_ontop_toggled(self, settings, key, user_data):
         """tab_ontop changed"""
