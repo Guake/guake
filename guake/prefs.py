@@ -53,6 +53,8 @@ from guake.palettes import PALETTES
 from guake.paths import AUTOSTART_FOLDER
 from guake.paths import LOCALE_DIR
 from guake.paths import LOGIN_DESTOP_PATH
+from guake.settings import get_window_ontop
+from guake.settings import is_gnome_xwayland
 from guake.simplegladeapp import SimpleGladeApp
 from guake.terminal import GuakeTerminal
 from guake.theme import list_all_themes
@@ -337,7 +339,8 @@ class PrefsCallbacks:
 
     def on_window_ontop_toggled(self, chk):
         """Changes the activity of window_ontop in dconf"""
-        self.settings.general.set_boolean("window-ontop", chk.get_active())
+        if chk.get_active() != get_window_ontop(self.settings.general):
+            self.settings.general.set_boolean("window-ontop", chk.get_active())
 
     def on_tab_ontop_toggled(self, chk):
         """Changes the activity of tab_ontop in dconf"""
@@ -1119,8 +1122,9 @@ class PrefsDialog(SimpleGladeApp):
         self.get_widget("gtk_prefer_dark_theme").set_active(value)
 
         # ontop
-        value = self.settings.general.get_boolean("window-ontop")
-        self.get_widget("window_ontop").set_active(value)
+        ontop = self.get_widget("window_ontop")
+        ontop.set_active(get_window_ontop(self.settings.general))
+        ontop.set_has_tooltip(is_gnome_xwayland())
 
         # tab ontop
         value = self.settings.general.get_boolean("tab-ontop")

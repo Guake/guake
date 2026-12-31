@@ -1013,6 +1013,7 @@
                                         <child>
                                           <object class="GtkCheckButton" id="window_ontop">
                                             <property name="label" translatable="yes">Stay on top</property>
+                                            <property name="tooltip-text" translatable="yes">On GNOME Wayland, keeping Guake on top can block wl-copy and wl-paste until you hide Guake.</property>
                                             <property name="visible">True</property>
                                             <property name="can-focus">True</property>
                                             <property name="focus-on-click">False</property>

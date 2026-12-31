@@ -19,14 +19,38 @@ Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
 Boston, MA 02110-1301 USA
 """
 import logging
+import os
 import subprocess
 
 import gi
 
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk
 from gi.repository import Gio
+from guake.utils import gdk_is_x11_display
 
 log = logging.getLogger(__name__)
+
+
+def is_gnome_xwayland():
+    return (
+        os.getenv("XDG_SESSION_TYPE") == "wayland"
+        and "GNOME" in os.getenv("XDG_CURRENT_DESKTOP", "").split(":")
+        and gdk_is_x11_display(Gdk.Display.get_default())
+    )
+
+
+def get_window_ontop(settings):
+    # On Mutter, an always-on-top X11 window can prevent wl-clipboard's
+    # temporary Wayland surface from receiving keyboard focus.
+    if (
+        is_gnome_xwayland()
+        and settings.get_user_value("window-ontop") is None
+        and settings.is_writable("window-ontop")
+    ):
+        return False
+    return settings.get_boolean("window-ontop")
 
 
 class Settings:

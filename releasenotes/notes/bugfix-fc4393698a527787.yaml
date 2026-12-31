@@ -1,0 +1,5 @@
+fixes:
+  - |
+    On GNOME Wayland, Guake now defaults to leaving “Stay on top” off when
+    using XWayland so that wl-copy and wl-paste can get focus. Existing
+    preferences are preserved. (#2082)
